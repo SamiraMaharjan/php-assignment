@@ -1,0 +1,93 @@
+<?php
+//check form submission status
+if ($_SERVER['REQUEST_METHOD'] == 'POST') {
+    $error = [];
+    //check empty form data
+    //isset: check for variable existance, empty: Check for empty value
+    if (isset($_POST['name']) && !empty($_POST['name']) && trim($_POST['name'])) {
+       $name =  $_POST['name'];
+       //regular expression for validation
+       $pattern = '/^([A-Z][a-z\s]+)+$/';
+       if(!preg_match($pattern,$name)){
+            $error['name'] =  'Enter valid name';
+       }
+    } else {
+        $error['name'] =  'Enter your name';
+    }
+
+    if (isset($_POST['roll']) && !empty($_POST['roll']) && trim($_POST['roll'])) {
+        $roll =  $_POST['roll'];
+    } else {
+        $error['roll'] = 'Enter your roll';
+    }
+   
+    if (isset($_POST['course']) && !empty($_POST['course']) && trim($_POST['course'])) {
+        $course =  $_POST['course'];
+    } else {
+        $error['course'] = 'Enter your course';
+    }
+
+      if (isset($_POST['address']) && !empty($_POST['address']) && trim($_POST['address'])) {
+        $address =  $_POST['address'];
+    } else {
+        $error['address'] = 'Enter your address';
+    }
+
+    if (count($error) == 0) {
+        //process form data according to your requirement
+        //database connection
+
+        try {
+            $connect = new mysqli('localhost','root','','college');
+           $sql = "insert into students(roll,name,address,course) 
+            values ($roll,'$name','$address','$course')";
+            $connect->query($sql);
+            if ($connect->affected_rows== 1 && $connect->insert_id >0) {
+                echo 'Insert Success';
+            } else {
+                echo 'Insert Failed';
+            }
+        } catch (Execption $th) {
+            die('Error' . $th->getMessage());
+        }
+    }
+}
+?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Form Validation</title>
+    <!-- Client side validation : html5,javascript
+        Server side validation:PHP
+        
+        - Action attribute inside opening form tag: location to send form data
+        - Method attribute inside opening form tag: process to send form data (GET/POST)=> $_GET, $_POST
+        - Name attribute inside all form element (input,select, textarea, button)
+    -->
+</head>
+<body>
+    <h1>Form Validation Example</h1>
+    <form action="" method="post">
+        <label for="roll">Roll</label>
+        <input type="number" name="roll" value="<?php echo isset($roll)?$roll:''; ?>">
+        <?php echo isset($error['roll'])?$error['roll']:''; ?>
+        <br />    
+        <label for="name">Name</label>
+        <input type="text" name="name" value="<?php echo isset($name)?$name:''; ?>">
+        <?php echo isset($error['name'])?$error['name']:''; ?>
+        <br />
+        <label for="address">Address</label>
+        <input type="text" name="address" value="<?php echo isset($address)?$address:''; ?>">
+        <?php echo isset($error['address'])?$error['address']:''; ?>
+        <br />    
+        <label for="course">Course</label>
+        <input type="text" name="course" value="<?php echo isset($course)?$course:''; ?>">
+        <?php echo isset($error['course'])?$error['course']:''; ?>
+        <br />
+
+        <input type="submit" name="register" value="Register" />
+    </form>
+</body>
+</html>
